@@ -1,0 +1,1293 @@
+<!doctype html>
+<html lang="en" data-stage="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080D11">
+<title>Race Mindset</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* ---------- tokens ---------- */
+:root{
+  color-scheme: dark;
+  --ink:#080D11;
+  --surface:#0F171D;
+  --surface-2:#16212A;
+  --line:#22323D;
+  --line-soft:#1A2731;
+  --text:#E4EDF0;
+  --muted:#8AA0AC;
+  --muted-dim:#5E7581;
+  --stage:#6E8FF7;
+  --stage-rgb:110,143,247;
+  --on-stage:#070C10;
+  --display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  --r:14px;
+}
+[data-stage="night"]{--stage:#6E8FF7;--stage-rgb:110,143,247;}
+[data-stage="pre"]  {--stage:#F0A03C;--stage-rgb:240,160,60;}
+[data-stage="line"] {--stage:#FF4A33;--stage-rgb:255,74,51;}
+
+*{box-sizing:border-box;}
+html,body{height:100%;}
+body{
+  margin:0;
+  background:var(--ink);
+  color:var(--text);
+  font-family:var(--body);
+  font-size:16px;
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+#app{
+  min-height:100%;
+  min-height:100dvh;
+  display:flex;
+  flex-direction:column;
+  max-width:34rem;
+  margin:0 auto;
+  padding:0 clamp(16px,5vw,28px);
+  padding-top:max(18px,env(safe-area-inset-top));
+  padding-bottom:max(18px,env(safe-area-inset-bottom));
+}
+
+/* ---------- shared type ---------- */
+h1,h2,h3{margin:0;font-family:var(--display);font-weight:700;line-height:1.02;text-wrap:balance;letter-spacing:.005em;}
+p{margin:0;}
+.eyebrow{
+  font-family:var(--mono);
+  font-size:11px;
+  font-weight:500;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--stage);
+}
+.eyebrow-muted{color:var(--muted-dim);}
+.lede{font-size:1.02rem;color:var(--text);}
+.copy{color:var(--muted);font-size:.97rem;}
+.copy strong{color:var(--text);font-weight:600;}
+.copy em{color:var(--stage);font-style:normal;font-weight:600;}
+
+/* ---------- buttons ---------- */
+.btn{
+  display:block;width:100%;
+  border:0;border-radius:var(--r);
+  background:var(--stage);color:var(--on-stage);
+  font-family:var(--display);font-size:1.45rem;font-weight:700;
+  letter-spacing:.03em;text-transform:uppercase;
+  padding:15px 18px 13px;
+  cursor:pointer;
+  transition:filter .15s ease,transform .1s ease;
+}
+.btn:hover{filter:brightness(1.08);}
+.btn:active{transform:translateY(1px);}
+.btn[disabled]{
+  background:var(--surface-2);color:var(--muted-dim);
+  cursor:not-allowed;filter:none;
+}
+.btn-ghost{
+  background:transparent;color:var(--muted);
+  border:1px solid var(--line);
+  font-size:1.2rem;
+}
+.btn-ghost:hover{color:var(--text);border-color:var(--muted-dim);filter:none;}
+.linkbtn{
+  background:none;border:0;padding:6px 0;cursor:pointer;
+  font-family:var(--mono);font-size:12px;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--muted-dim);
+}
+.linkbtn:hover{color:var(--stage);}
+:focus-visible{outline:2px solid var(--stage);outline-offset:3px;border-radius:6px;}
+
+/* ---------- setup ---------- */
+.setup{display:flex;flex-direction:column;gap:26px;padding:clamp(24px,7vh,56px) 0 28px;flex:1;}
+.wordmark{display:flex;flex-direction:column;gap:10px;}
+.wordmark h1{font-size:clamp(3.1rem,15vw,4.4rem);letter-spacing:-.01em;}
+.wordmark h1 span{display:block;color:var(--stage);}
+.wordmark p{color:var(--muted);max-width:30ch;font-size:.95rem;}
+.rulebar{height:2px;background:linear-gradient(90deg,var(--stage),transparent);}
+
+.field{display:flex;flex-direction:column;gap:7px;}
+.field label{
+  font-family:var(--mono);font-size:11px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--muted);
+}
+.field .hint{font-size:.82rem;color:var(--muted-dim);}
+input,select,textarea{
+  font-family:var(--body);font-size:1rem;color:var(--text);
+  background:var(--surface);border:1px solid var(--line);
+  border-radius:10px;padding:12px 13px;width:100%;
+}
+select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 19px) 21px,calc(100% - 14px) 21px;background-size:5px 5px,5px 5px;background-repeat:no-repeat;}
+input:focus,select:focus,textarea:focus{border-color:var(--stage);outline:none;}
+textarea{resize:vertical;min-height:76px;line-height:1.5;}
+input[type="time"],input[type="date"]{font-family:var(--mono);}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.formstack{display:flex;flex-direction:column;gap:18px;}
+
+/* ---------- hub ---------- */
+.hub{display:flex;flex-direction:column;gap:22px;padding:clamp(20px,5vh,40px) 0 24px;flex:1;}
+.racecard{
+  background:var(--surface);border:1px solid var(--line-soft);
+  border-radius:var(--r);padding:18px 18px 16px;
+  display:flex;flex-direction:column;gap:4px;position:relative;overflow:hidden;
+}
+.racecard::before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--stage);}
+.racecard .dist{font-family:var(--display);font-size:2.6rem;font-weight:700;line-height:.95;}
+.racecard .meta{font-family:var(--mono);font-size:12px;color:var(--muted);letter-spacing:.04em;}
+.racecard .goal{font-size:.9rem;color:var(--muted);margin-top:6px;}
+
+.stages{display:flex;flex-direction:column;gap:10px;}
+.stagerow{
+  display:flex;align-items:center;gap:14px;width:100%;text-align:left;
+  background:var(--surface);border:1px solid var(--line-soft);
+  border-radius:var(--r);padding:15px 16px;cursor:pointer;
+  color:var(--text);font-family:var(--body);font-size:1rem;
+  transition:border-color .15s ease,background .15s ease;
+}
+.stagerow:hover{border-color:var(--stage);}
+.stagerow .idx{
+  font-family:var(--display);font-size:1.5rem;font-weight:700;
+  width:26px;text-align:center;color:var(--muted-dim);flex:none;
+}
+.stagerow .rowtext{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0;}
+.stagerow .rowtitle{font-family:var(--display);font-size:1.5rem;font-weight:700;line-height:1.05;letter-spacing:.01em;}
+.stagerow .rowsub{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-dim);}
+.stagerow .tag{
+  font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;
+  padding:4px 8px;border-radius:99px;flex:none;
+}
+.stagerow[data-state="next"]{border-color:var(--stage);background:rgba(var(--stage-rgb),.07);}
+.stagerow[data-state="next"] .idx{color:var(--stage);}
+.stagerow[data-state="next"] .tag{background:var(--stage);color:var(--on-stage);}
+.stagerow[data-state="done"] .rowtitle,.stagerow[data-state="done"] .idx{color:var(--muted-dim);}
+.stagerow[data-state="done"] .tag{color:var(--muted-dim);border:1px solid var(--line);}
+.stagerow[data-state="later"] .tag{color:var(--muted-dim);border:1px solid var(--line);}
+.hubfoot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;padding-top:20px;}
+
+/* ---------- step screen ---------- */
+.stepwrap{display:flex;flex-direction:column;flex:1;gap:20px;padding-top:6px;}
+.railhead{display:flex;flex-direction:column;gap:9px;}
+.railtop{display:flex;justify-content:space-between;align-items:baseline;gap:12px;}
+.rail{display:flex;gap:3px;}
+.rail i{
+  flex:1;height:3px;border-radius:2px;background:var(--line);
+  transition:background .3s ease;
+}
+.rail i.on{background:var(--stage);}
+.rail i.now{background:var(--stage);box-shadow:0 0 10px rgba(var(--stage-rgb),.7);}
+
+.stepcount{display:flex;align-items:baseline;gap:2px;flex:none;}
+.stepcount b{
+  font-family:var(--display);font-weight:700;font-size:1.9rem;line-height:1;
+  color:var(--stage);font-variant-numeric:tabular-nums;
+}
+.stepcount span{
+  font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--muted-dim);
+}
+.card{
+  flex:1;display:flex;flex-direction:column;gap:16px;padding-top:8px;
+}
+.card h2{font-size:clamp(2.05rem,8.5vw,2.75rem);}
+.cardbody{display:flex;flex-direction:column;gap:13px;}
+
+.actionbar{
+  position:sticky;bottom:0;
+  display:flex;flex-direction:column;gap:8px;
+  padding:14px 0 4px;
+  background:linear-gradient(180deg,transparent,var(--ink) 26%);
+}
+.nudge{
+  font-family:var(--mono);font-size:11px;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--muted-dim);text-align:center;
+  min-height:14px;
+}
+.backrow{display:flex;justify-content:space-between;align-items:center;}
+
+/* ---------- step elements ---------- */
+.checklist{display:flex;flex-direction:column;gap:8px;}
+.check{
+  display:flex;align-items:flex-start;gap:12px;
+  background:var(--surface);border:1px solid var(--line-soft);
+  border-radius:11px;padding:13px 14px;cursor:pointer;
+  color:var(--muted);font-size:.95rem;line-height:1.4;text-align:left;
+  font-family:var(--body);width:100%;
+  transition:border-color .15s ease,color .15s ease;
+}
+.check .box{
+  width:20px;height:20px;flex:none;border-radius:6px;
+  border:1.5px solid var(--line);margin-top:1px;
+  display:grid;place-items:center;
+  font-family:var(--mono);font-size:12px;color:transparent;
+}
+.check[aria-pressed="true"]{color:var(--text);border-color:rgba(var(--stage-rgb),.5);}
+.check[aria-pressed="true"] .box{background:var(--stage);border-color:var(--stage);color:var(--on-stage);}
+
+.segs{display:flex;flex-direction:column;gap:0;border-left:2px solid var(--line);padding-left:0;}
+.seg{display:grid;grid-template-columns:auto 1fr;gap:0 14px;padding:0 0 16px 16px;position:relative;}
+.seg:last-child{padding-bottom:2px;}
+.seg::before{
+  content:"";position:absolute;left:-6px;top:6px;width:10px;height:10px;
+  border-radius:50%;background:var(--ink);border:2px solid var(--stage);
+}
+.seg .segname{
+  grid-column:1/-1;font-family:var(--mono);font-size:11px;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--stage);
+}
+.seg .segjob{grid-column:1/-1;color:var(--text);font-size:.97rem;margin-top:2px;}
+
+.sched{display:flex;flex-direction:column;gap:1px;background:var(--line-soft);border-radius:11px;overflow:hidden;}
+.schedrow{
+  display:flex;justify-content:space-between;align-items:baseline;gap:14px;
+  background:var(--surface);padding:11px 14px;
+}
+.schedrow .t{font-family:var(--mono);font-size:1rem;font-weight:600;color:var(--stage);font-variant-numeric:tabular-nums;flex:none;}
+.schedrow .w{color:var(--muted);font-size:.9rem;text-align:right;}
+.schedrow.gun{background:rgba(var(--stage-rgb),.12);}
+.schedrow.gun .w{color:var(--text);font-weight:600;}
+
+.recall{
+  background:var(--surface);border:1px solid var(--line-soft);border-left:3px solid var(--stage);
+  border-radius:11px;padding:14px 16px;display:flex;flex-direction:column;gap:4px;
+}
+.recall .rlabel{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted-dim);}
+.recall .rtext{font-family:var(--display);font-size:1.5rem;font-weight:600;line-height:1.15;letter-spacing:.01em;}
+
+.timerbox{display:flex;flex-direction:column;align-items:center;gap:14px;padding:10px 0;}
+.clock{
+  font-family:var(--mono);font-size:3.2rem;font-weight:600;line-height:1;
+  font-variant-numeric:tabular-nums;color:var(--text);
+}
+.timerbar{width:100%;height:3px;background:var(--line);border-radius:2px;overflow:hidden;}
+.timerbar span{display:block;height:100%;width:0;background:var(--stage);transition:width .25s linear;}
+.tbtn{
+  font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;
+  background:transparent;border:1px solid var(--line);color:var(--muted);
+  padding:9px 22px;border-radius:99px;cursor:pointer;
+}
+.tbtn:hover{border-color:var(--stage);color:var(--stage);}
+
+.breathbox{display:flex;flex-direction:column;align-items:center;gap:16px;padding:6px 0 2px;}
+.orbwrap{width:150px;height:150px;display:grid;place-items:center;position:relative;}
+.orb{
+  width:150px;height:150px;border-radius:50%;position:absolute;
+  border:1.5px solid rgba(var(--stage-rgb),.55);
+  background:radial-gradient(circle,rgba(var(--stage-rgb),.20),transparent 70%);
+  transform:scale(.45);
+  transition:transform linear;
+}
+.orblabel{
+  position:relative;font-family:var(--display);font-size:1.5rem;font-weight:600;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--text);
+}
+.orbcount{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted-dim);}
+@media (prefers-reduced-motion: reduce){
+  .orb{transition:none !important;transform:scale(.8) !important;}
+  .btn,.stagerow,.check{transition:none;}
+}
+
+.counterbox{display:flex;flex-direction:column;align-items:center;gap:12px;}
+.tapper{
+  width:100%;background:var(--surface);border:1.5px dashed var(--line);
+  border-radius:var(--r);padding:26px 18px;cursor:pointer;color:var(--text);
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+}
+.tapper:hover{border-color:var(--stage);}
+.tapper .tapword{font-family:var(--display);font-size:2.1rem;font-weight:700;line-height:1.05;text-align:center;}
+.tapper .tapmeta{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted-dim);}
+.pips{display:flex;gap:7px;}
+.pips i{width:9px;height:9px;border-radius:50%;background:var(--line);}
+.pips i.on{background:var(--stage);}
+
+/* ---------- stage complete + finish ---------- */
+.done{display:flex;flex-direction:column;flex:1;justify-content:center;gap:22px;padding:40px 0;text-align:left;}
+.done .tick{
+  width:56px;height:56px;border-radius:50%;border:2px solid var(--stage);
+  display:grid;place-items:center;color:var(--stage);
+  font-family:var(--display);font-size:2rem;font-weight:700;line-height:1;
+}
+.done h2{font-size:clamp(2.4rem,11vw,3.4rem);}
+.done .next{
+  background:var(--surface);border:1px solid var(--line-soft);border-radius:var(--r);
+  padding:16px;display:flex;flex-direction:column;gap:5px;
+}
+.done .next .nlabel{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted-dim);}
+.done .next .ntitle{font-family:var(--display);font-size:1.7rem;font-weight:700;line-height:1.05;}
+.done .actions{margin-top:auto;display:flex;flex-direction:column;gap:10px;}
+
+.gostack{display:flex;flex-direction:column;gap:18px;flex:1;justify-content:center;}
+.gostack .go{
+  font-family:var(--display);font-weight:700;line-height:.9;
+  font-size:clamp(4.5rem,26vw,8rem);color:var(--stage);letter-spacing:-.01em;
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+"use strict";
+
+/* =========================================================
+   Race profiles — the coaching content changes with the distance
+   ========================================================= */
+
+const DISTANCES = [
+  {id:"100",      label:"100 m",          profile:"sprint"},
+  {id:"200",      label:"200 m",          profile:"sprint"},
+  {id:"400",      label:"400 m",          profile:"quarter"},
+  {id:"800",      label:"800 m",          profile:"800"},
+  {id:"1500",     label:"1500 m",         profile:"1500"},
+  {id:"mile",     label:"1 mile",         profile:"1500"},
+  {id:"3000",     label:"3000 m",         profile:"5k"},
+  {id:"5k",       label:"5 km",           profile:"5k"},
+  {id:"10k",      label:"10 km",          profile:"10k"},
+  {id:"half",     label:"Half marathon",  profile:"half"},
+  {id:"marathon", label:"Marathon",       profile:"marathon"},
+  {id:"other",    label:"Something else", profile:"other"}
+];
+
+const PROFILES = {
+  sprint:{
+    segments:[
+      {name:"In the blocks",  job:"Still, loose, and listening. No thinking. Your only job is to react."},
+      {name:"Drive, 0–30 m",  job:"Push the ground away. Stay low longer than feels natural. Don't look up."},
+      {name:"Transition, 30–60 m", job:"Come upright smoothly and let the speed arrive. Force nothing."},
+      {name:"Hold, 60 m–line",job:"Face loose, jaw loose, shoulders down. You don't accelerate here — you refuse to slow down."}
+    ],
+    pain:{when:"the last 30 metres", text:"Your legs will fill up and your form will want to fall apart. Everyone in the race is feeling that. The one who holds their shape wins it."},
+    warmup:["15–20 min easy jog, then drills","4–5 build-ups, last two at race speed","2 starts out of the blocks","Stay warm — tracksuit back on between everything"],
+    offsets:{breakfast:180, venue:120, warmup:55, toilet:30, line:8}
+  },
+  quarter:{
+    segments:[
+      {name:"0–150 m",   job:"Out hard but relaxed. Fast is fine — tight is not."},
+      {name:"150–250 m", job:"Float the back straight. Same speed, less effort. This is where the race is won."},
+      {name:"250–320 m", job:"Attack into the bend before it attacks you. Commit early."},
+      {name:"320 m–line",job:"It's already hurting. Arms drive, eyes up, shorten nothing. Run through the line."}
+    ],
+    pain:{when:"around 300 m", text:"Everything fills up at once and your legs stop answering. That is the 400. It happens to world record holders. Your job isn't to avoid it — it's to keep driving your arms while it happens."},
+    warmup:["15–20 min easy jog, then drills","3–4 strides, one at race pace","One 150 m at effort, well before your start","Stay warm right up to the call"],
+    offsets:{breakfast:180, venue:120, warmup:50, toilet:30, line:8}
+  },
+  "800":{
+    segments:[
+      {name:"0–200 m",   job:"Get out fast enough for position, then settle. Don't fight for space you don't need."},
+      {name:"200–400 m", job:"Rhythm. Sit on the pace, shoulders relaxed, breathing under control."},
+      {name:"400–600 m", job:"This is the decision. Everyone slows here. You hold. Say your cue words now."},
+      {name:"600 m–line",job:"Empty it. Arms, cadence, eyes on the line. Nothing left in the tank at the end."}
+    ],
+    pain:{when:"about 500 m in", text:"The third 200 is where the 800 is decided, and it hurts more than the last one. Expect it there, and it becomes a checkpoint instead of a crisis."},
+    warmup:["15 min easy jog, then drills","4 strides, building to race pace","2 × 200 m at effort with full recovery","Keep moving until they call you"],
+    offsets:{breakfast:180, venue:110, warmup:45, toilet:30, line:8}
+  },
+  "1500":{
+    segments:[
+      {name:"First 300 m",     job:"Get into position early so you're not fighting later. Then relax."},
+      {name:"The middle laps", job:"The boring hard bit. Hold the pace, stay on shoulders, don't drift."},
+      {name:"600 m to go",     job:"The effort starts here, not at the bell. Wind it up gradually."},
+      {name:"Last 200 m",      job:"Everything. Arms, cadence, and one thought only: the line."}
+    ],
+    pain:{when:"somewhere around 900–1100 m", text:"That's the stretch where your brain starts negotiating for a place instead of a time. Decide now that you're not taking the deal."},
+    warmup:["15 min easy jog, then drills","4 strides at race pace","1 × 400 m at effort, then keep moving","Tracksuit on until the call"],
+    offsets:{breakfast:180, venue:110, warmup:45, toilet:30, line:8}
+  },
+  "5k":{
+    segments:[
+      {name:"First kilometre",  job:"It should feel too easy. If it feels perfect, you're going too fast."},
+      {name:"Kilometre 2–3",    job:"Settle into uncomfortable. This is the pace you trained for. Hold form."},
+      {name:"Kilometre 4",      job:"The fight. Nothing is wrong. Say your cue words and keep the cadence up."},
+      {name:"The last stretch", job:"Empty it. Pick a person, reel them in, and run through the line."}
+    ],
+    pain:{when:"around the 3 km mark", text:"The 5k hurts early and keeps hurting — that's the event, not a bad day. Once you've decided that km 3 is supposed to feel like that, you stop treating it as evidence to slow down."},
+    warmup:["10–15 min easy jog","Drills and 3–4 strides","Finish the warm-up 8–10 min before the gun","Keep moving in the pen"],
+    offsets:{breakfast:180, venue:90, warmup:35, toilet:25, line:8}
+  },
+  "10k":{
+    segments:[
+      {name:"0–2 km",  job:"Control. Everyone goes off too fast. Let them. Spend nothing here."},
+      {name:"2–5 km",  job:"Lock into rhythm. Relaxed shoulders, steady breathing, on pace."},
+      {name:"5–8 km",  job:"This is the race. It gets hard and stays hard. Cue words, cadence, one kilometre at a time."},
+      {name:"8–10 km", job:"Start picking people off. Every one you pass gives you the next one."}
+    ],
+    pain:{when:"between 6 and 7 km", text:"That's the dead zone — far enough in to hurt, far enough out that the finish doesn't pull you yet. Have a plan for it now and it becomes just another kilometre."},
+    warmup:["10–12 min easy jog","Drills and 3 strides","Finish 8–10 min before the start","Keep the legs moving in the pen"],
+    offsets:{breakfast:180, venue:90, warmup:30, toilet:25, line:8}
+  },
+  half:{
+    segments:[
+      {name:"0–5 km",       job:"Discipline. Slightly slower than goal pace is a win here."},
+      {name:"5–15 km",      job:"Rhythm and fuel. Relaxed, efficient, boring. Boring is the plan."},
+      {name:"15–18 km",     job:"The decision point. It's meant to hurt now. Cue words, shorten your focus to the next kilometre."},
+      {name:"18–21.1 km",   job:"Empty it. Count people, not kilometres. Run to the line, not at it."}
+    ],
+    pain:{when:"around 16 km", text:"Roughly three-quarters in, the effort stops being manageable and starts being a choice. Choose it in advance, tonight, while it's easy."},
+    warmup:["5–10 min easy jog","2–3 strides","Get into your pen early","Stay warm — don't stand still in a t-shirt for 20 minutes"],
+    offsets:{breakfast:180, venue:80, warmup:25, toilet:35, line:12}
+  },
+  marathon:{
+    segments:[
+      {name:"0–10 km",  job:"Discipline. It must feel too easy and slightly boring. Bank patience, not time."},
+      {name:"10–25 km", job:"Rhythm and fuel. Take on your gels and drinks on schedule even when you don't want them."},
+      {name:"25–32 km", job:"Stay present. Shorten your world to the next mile marker. Form checks: shoulders, hands, cadence."},
+      {name:"32 km–finish", job:"The real race. One kilometre at a time, nothing further. Cue words on repeat."}
+    ],
+    pain:{when:"from about 32 km", text:"The marathon doesn't really start until then, and it isn't a fitness problem — it's a decision problem. Everyone out there is hurting. The ones who finish strong decided how they'd respond before they started."},
+    warmup:["5 min walk and light jog — nothing more","A few leg swings and 2 short strides","Get to your pen early and stay warm","Save absolutely everything for the race"],
+    offsets:{breakfast:180, venue:90, warmup:20, toilet:40, line:15}
+  },
+  other:{
+    segments:[
+      {name:"First quarter",  job:"Control. Start slower than feels right — you can't win it here, only lose it."},
+      {name:"Second quarter", job:"Lock into rhythm. Relaxed, efficient, on plan."},
+      {name:"Third quarter",  job:"The fight. This is where the race is decided. Cue words, hold the cadence."},
+      {name:"Last quarter",   job:"Empty it. Pick people off and run through the line."}
+    ],
+    pain:{when:"about three-quarters of the way in", text:"Nearly every race has the same shape: the third quarter is where your head starts bargaining. Know it's coming and it loses most of its power."},
+    warmup:["10 min easy jog","Drills and 3 strides","Finish 8–10 min before the start","Keep moving until you go"],
+    offsets:{breakfast:180, venue:90, warmup:30, toilet:25, line:8}
+  }
+};
+
+const STAGES = [
+  {id:"night", n:1, title:"Night Before",     sub:"Plan it, rehearse it, sleep on it", when:"the evening before your race"},
+  {id:"pre",   n:2, title:"Pre-Race",         sub:"Race morning, up to the venue",     when:"on race morning when you wake up"},
+  {id:"line",  n:3, title:"Just Before",      sub:"The last 20 minutes",               when:"about 20 minutes before your start"}
+];
+
+/* =========================================================
+   State
+   ========================================================= */
+
+const KEY = "raceMindset.v1";
+const blank = () => ({
+  race:{distance:"5k", custom:"", name:"", date:"", start:"", goal:"", weakness:""},
+  notes:{oneJob:"", cues:""},
+  checks:{},
+  counters:{},
+  done:{night:false, pre:false, line:false},
+  resume:null
+});
+let S = load();
+
+function load(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(!raw) return blank();
+    const parsed = JSON.parse(raw);
+    return Object.assign(blank(), parsed);
+  }catch(e){ return blank(); }
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}
+}
+
+/* =========================================================
+   Helpers
+   ========================================================= */
+
+const el = document.getElementById("app");
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function distLabel(){
+  if(S.race.distance === "other") return S.race.custom.trim() || "Your race";
+  const d = DISTANCES.find(d => d.id === S.race.distance);
+  return d ? d.label : "Your race";
+}
+function profile(){
+  const d = DISTANCES.find(d => d.id === S.race.distance);
+  return PROFILES[d ? d.profile : "other"];
+}
+function cues(){ return S.notes.cues.trim(); }
+function oneJob(){ return S.notes.oneJob.trim(); }
+
+function tomorrowISO(){
+  const d = new Date();
+  d.setDate(d.getDate() + 1);
+  return d.toISOString().slice(0,10);
+}
+function prettyDate(iso){
+  if(!iso) return "";
+  const d = new Date(iso + "T12:00:00");
+  if(isNaN(d)) return "";
+  return d.toLocaleDateString(undefined,{weekday:"short", day:"numeric", month:"short"});
+}
+function minusMinutes(hhmm, mins){
+  if(!hhmm) return null;
+  const [h,m] = hhmm.split(":").map(Number);
+  if(isNaN(h) || isNaN(m)) return null;
+  let t = h*60 + m - mins;
+  while(t < 0) t += 1440;
+  const hh = String(Math.floor(t/60) % 24).padStart(2,"0");
+  const mm = String(t % 60).padStart(2,"0");
+  return hh + ":" + mm;
+}
+function stageMeta(id){ return STAGES.find(s => s.id === id); }
+function nextStageId(){
+  for(const s of STAGES){ if(!S.done[s.id]) return s.id; }
+  return null;
+}
+
+/* =========================================================
+   Step content
+   ========================================================= */
+
+function stepsFor(stageId){
+  const P = profile();
+  const D = distLabel();
+
+  if(stageId === "night") return [
+    {
+      eyebrow:"Frame",
+      title:"Nerves are not a warning",
+      body:[
+        "The tight stomach. The looping thoughts. The urge to check the forecast again. That is your body loading fuel, and every athlete you admire feels exactly the same thing on the night before.",
+        "The difference is what they call it. Tonight you are not trying to feel calm. You are trying to feel <strong>ready and slightly wired</strong>."
+      ],
+      check:["I'm not going to spend tonight trying to make the nerves go away"]
+    },
+    {
+      eyebrow:"The one job",
+      title:"Write your one job for tomorrow",
+      body:[
+        "Not a time. Not a position. One sentence about <strong>how you are going to run</strong> — something entirely inside your control.",
+        "You will read this again in the morning and again on the start line, so make it sound like you."
+      ],
+      note:{key:"oneJob", placeholder:"e.g. Stay controlled early, then start hurting on purpose and refuse to back off.", label:"Tomorrow, my one job is…"}
+    },
+    {
+      eyebrow:"Admin",
+      title:"Clear tomorrow out of your head",
+      body:[
+        "A mind still solving logistics at 11pm cannot rehearse a race. Do these now so that none of it is available to worry about later."
+      ],
+      check:[
+        "Kit laid out — including number, pins, socks and shoes",
+        "Watch charged, alarm set, and a second alarm as backup",
+        "Bag packed by the door: drink, food, spare layer",
+        "Travel time worked out, plus 20 minutes of slack",
+        "Breakfast decided and in the house"
+      ]
+    },
+    {
+      eyebrow:"The plan",
+      title:"Break the race into chunks",
+      body:[
+        "You cannot race " + esc(D) + " in one piece. Under pressure your head holds one chunk at a time — so give it chunks worth holding.",
+        "Read each one and picture where on the course you will be."
+      ],
+      segments:true,
+      check:["I know what my job is in each chunk"]
+    },
+    {
+      eyebrow:"The pain",
+      title:"Decide now where it will hurt",
+      body:[
+        "For " + esc(D) + ", expect it <em>" + esc(P.pain.when) + "</em>.",
+        P.pain.text,
+        "Deciding tonight that it is coming means you will not have to make the decision tomorrow, oxygen-starved, mid-race, while your brain is arguing for an easier life. <strong>The pain is the receipt, not the alarm.</strong>"
+      ],
+      check:["I know when it's coming and I've already agreed to it"]
+    },
+    {
+      eyebrow:"The switch",
+      title:"Choose your cue words",
+      body:[
+        "One to three words you will say to yourself the moment it starts hurting. Short, physical, and said in your own voice — not a slogan.",
+        "Good ones: <em>Now.</em> &nbsp;·&nbsp; <em>This is it.</em> &nbsp;·&nbsp; <em>Push. Relax. Push.</em> &nbsp;·&nbsp; <em>Strong and smooth.</em> &nbsp;·&nbsp; <em>Drive the arms.</em>",
+        "This is the switch. Everything else tonight exists so that these words work tomorrow."
+      ],
+      note:{key:"cues", placeholder:"e.g. Now. Drive.", label:"My cue words"}
+    },
+    {
+      eyebrow:"Rehearsal",
+      title:"Run it in your head",
+      body:[
+        "Three minutes, eyes closed, first person — not watching yourself, <strong>being</strong> yourself.",
+        "See the start and the first chunk feeling easy. See the moment it starts to hurt, exactly where you decided it would. Hear yourself say " + (cues() ? "<em>" + esc(cues()) + "</em>" : "your cue words") + " and see your cadence hold. Then see the finish, with nothing left.",
+        "If your mind wanders, start the chunk again. Wandering is normal."
+      ],
+      timer:{seconds:180, label:"Rehearsal"}
+    },
+    {
+      eyebrow:"Shut down",
+      title:"Put the day down",
+      body:[
+        "Four rounds of 4–7–8 breathing. In through the nose for four, hold for seven, out slowly through the mouth for eight. It drops your heart rate and gives your head something to do other than race tomorrow.",
+        "And the thing nobody tells you: <strong>one poor night's sleep costs you almost nothing.</strong> Believing it has ruined you costs everything. If you lie awake, you lie awake rested. That is enough."
+      ],
+      breath:{pattern:[{label:"Breathe in", secs:4, scale:1},{label:"Hold", secs:7, scale:1},{label:"Out slowly", secs:8, scale:.45}], rounds:4}
+    }
+  ];
+
+  if(stageId === "pre") return [
+    {
+      eyebrow:"Wake",
+      title:"The first sixty seconds",
+      body:[
+        "Your first thought this morning is a choice, and it sets the tone for every one after it.",
+        "Not <em>oh no, it's today</em>. Say it out loud, properly: <strong>Today I get to do this.</strong> You chose this. You trained for this. Most people are still asleep."
+      ],
+      check:["Said it out loud"]
+    },
+    {
+      eyebrow:"Recall",
+      title:"Read what you wrote last night",
+      body:["Last night's version of you was calm and thinking clearly. Trust them — they already made the decisions."],
+      recall:true
+    },
+    {
+      eyebrow:"Body",
+      title:"Your legs are lying to you",
+      body:[
+        "Heavy legs. A dodgy night's sleep. A niggle that appeared out of nowhere. A stomach that doesn't want breakfast.",
+        "<strong>None of it predicts anything.</strong> Adrenaline hasn't arrived yet — it turns up in the warm-up and changes everything. Athletes run personal bests off terrible warm-ups constantly.",
+        "Notice how you feel, and then refuse to turn it into a forecast."
+      ],
+      check:["I'm not going to read anything into how I feel right now"]
+    },
+    {
+      eyebrow:"Timeline",
+      title:"Lock the clock",
+      body:[
+        "Decisions made now are decisions you don't have to make while nervous. Set these times and follow them.",
+        "Eat what you always eat. Race day is not the day to try anything new."
+      ],
+      schedule:true
+    },
+    {
+      eyebrow:"Arrive",
+      title:"Own the ground",
+      body:[
+        "Surprise is the enemy of a switched-on head, so remove it before you need to think. When you get there, walk it: the start, the first turn, where the finish actually is, the toilets, and the patch of ground you'll warm up on.",
+        "Ten minutes of this converts a strange venue into your venue."
+      ],
+      check:["I know where the start, the finish and the toilets are","I know where I'm warming up"]
+    },
+    {
+      eyebrow:"Nerves",
+      title:"Convert it, don't kill it",
+      body:[
+        "Five rounds of box breathing — in four, hold four, out four, hold four. The aim is not to feel relaxed. It is to break the panic loop while keeping the fuel.",
+        "Adrenaline and excitement are physically identical. You get to label it."
+      ],
+      breath:{pattern:[{label:"In", secs:4, scale:1},{label:"Hold", secs:4, scale:1},{label:"Out", secs:4, scale:.45},{label:"Hold", secs:4, scale:.45}], rounds:5}
+    },
+    {
+      eyebrow:"Plan",
+      title:"One pass through the chunks",
+      body:["Quickly now. Not studying it — recognising it. You wrote this last night and you already know it."],
+      segments:true,
+      check:["I've got the shape of the race in my head"]
+    }
+  ];
+
+  return [
+    {
+      eyebrow:"Warm up",
+      title:"Warm up with intent",
+      body:[
+        "Every part of this has a job. You are not passing time — you are raising your body temperature, opening your stride and telling your nervous system what's about to happen."
+      ],
+      check:P.warmup
+    },
+    {
+      eyebrow:"Narrow",
+      title:"Nobody else is your problem",
+      body:[
+        "The person doing impressive strides is not in your race plan. Neither are their shoes, their legs or their club vest. Most of them are terrified.",
+        S.race.weakness.trim()
+          ? "You told yourself what usually goes wrong: <em>" + esc(S.race.weakness.trim()) + "</em> You've already planned for that. It doesn't get a vote now."
+          : "Your world for the next few minutes is this: your plan, your cue words, and the ground in front of you.",
+        "Shrink it down to your own lane."
+      ],
+      check:["My world is my plan, my cue words, and the ground in front of me"]
+    },
+    {
+      eyebrow:"Load",
+      title:"Load the switch",
+      body:[
+        "Say your cue words out loud five times. Not muttered — said, with the meaning behind them, the way you'll need to hear them when it hurts.",
+        "Tap once for each."
+      ],
+      counter:{target:5, word: cues() || "Now. Drive.", key:"cues"}
+    },
+    {
+      eyebrow:"Contract",
+      title:"Sign the contract",
+      body:[
+        "It is going to hurt <em>" + esc(P.pain.when) + "</em>. That is not a sign to slow down — it is the receipt for running as fast as you can.",
+        "You are not going to be surprised, and you are not going to renegotiate mid-race. The decision was made last night. <strong>All you have to do now is honour it.</strong>"
+      ],
+      check:["Agreed. It'll hurt " + P.pain.when + ", and I'm going anyway"]
+    },
+    {
+      eyebrow:"Switch on",
+      title:"Turn it on",
+      body:[
+        "Three sharp breaths. Hard in through the nose, hard out through the mouth. Shake the arms out. Stand tall.",
+        "Whatever aggression you've got, find it now. Not tension — <strong>intent</strong>. You are here to make yourself hurt and you are ready for it."
+      ],
+      breath:{pattern:[{label:"Sharp in", secs:2, scale:1},{label:"Hard out", secs:2, scale:.45}], rounds:3}
+    },
+    {
+      eyebrow:"Ten seconds",
+      title:"One chunk. Nothing else.",
+      body:[
+        "Forget the finish. Forget the time. Forget everyone around you.",
+        "You have one job in the next few minutes and it is this:"
+      ],
+      firstchunk:true
+    }
+  ];
+}
+
+/* =========================================================
+   Render: setup
+   ========================================================= */
+
+function renderSetup(){
+  document.documentElement.setAttribute("data-stage","night");
+  if(!S.race.date) S.race.date = tomorrowISO();
+
+  el.innerHTML = `
+    <div class="setup">
+      <div class="wordmark">
+        <div class="rulebar"></div>
+        <h1>Race<span>Mindset</span></h1>
+        <p>Three sessions that get your head ready to run as fast as you can and push through the pain. One thing at a time.</p>
+      </div>
+
+      <div class="formstack">
+        <div class="field">
+          <label for="f-dist">What are you racing?</label>
+          <select id="f-dist">
+            ${DISTANCES.map(d => `<option value="${d.id}"${S.race.distance===d.id?" selected":""}>${esc(d.label)}</option>`).join("")}
+          </select>
+        </div>
+
+        <div class="field" id="customwrap" style="display:${S.race.distance==="other"?"flex":"none"}">
+          <label for="f-custom">Name the distance</label>
+          <input id="f-custom" type="text" placeholder="e.g. 8 km cross country" value="${esc(S.race.custom)}">
+        </div>
+
+        <div class="grid2">
+          <div class="field">
+            <label for="f-date">Race day</label>
+            <input id="f-date" type="date" value="${esc(S.race.date)}">
+          </div>
+          <div class="field">
+            <label for="f-start">Start time</label>
+            <input id="f-start" type="time" value="${esc(S.race.start)}">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="f-name">Race name <span class="hint">optional</span></label>
+          <input id="f-name" type="text" placeholder="e.g. County Championships" value="${esc(S.race.name)}">
+        </div>
+
+        <div class="field">
+          <label for="f-goal">What would make it a good day? <span class="hint">optional</span></label>
+          <input id="f-goal" type="text" placeholder="e.g. Sub 17:30, or just race it properly for once" value="${esc(S.race.goal)}">
+        </div>
+
+        <div class="field">
+          <label for="f-weak">What usually goes wrong in your head? <span class="hint">optional</span></label>
+          <textarea id="f-weak" placeholder="e.g. I go off too fast because of nerves, then give up mentally when it starts hurting.">${esc(S.race.weakness)}</textarea>
+          <span class="hint">You'll be reminded of this at the right moment, not before.</span>
+        </div>
+      </div>
+
+      <div class="actionbar">
+        <button class="btn" id="go">Start</button>
+        <div class="nudge" id="nudge"></div>
+      </div>
+    </div>`;
+
+  const distSel = document.getElementById("f-dist");
+  distSel.addEventListener("change", () => {
+    S.race.distance = distSel.value;
+    document.getElementById("customwrap").style.display = distSel.value === "other" ? "flex" : "none";
+    save();
+  });
+  const bind = (id, key) => {
+    const node = document.getElementById(id);
+    node.addEventListener("input", () => { S.race[key] = node.value; save(); });
+  };
+  bind("f-custom","custom"); bind("f-date","date"); bind("f-start","start");
+  bind("f-name","name"); bind("f-goal","goal"); bind("f-weak","weakness");
+
+  document.getElementById("go").addEventListener("click", () => {
+    if(!S.race.start){
+      document.getElementById("nudge").textContent = "Add your start time — the plan is built around it";
+      document.getElementById("f-start").focus();
+      return;
+    }
+    if(S.race.distance === "other" && !S.race.custom.trim()){
+      document.getElementById("nudge").textContent = "Name the distance first";
+      document.getElementById("f-custom").focus();
+      return;
+    }
+    S.resume = null;
+    save();
+    renderHub();
+  });
+}
+
+/* =========================================================
+   Render: hub
+   ========================================================= */
+
+function renderHub(){
+  const nid = nextStageId();
+  document.documentElement.setAttribute("data-stage", nid || "line");
+
+  const metaBits = [prettyDate(S.race.date), S.race.start ? "Gun at " + S.race.start : ""].filter(Boolean).join("  ·  ");
+
+  el.innerHTML = `
+    <div class="hub">
+      <div class="eyebrow eyebrow-muted">Your race</div>
+      <div class="racecard">
+        <div class="dist">${esc(distLabel())}</div>
+        <div class="meta">${esc(metaBits)}${S.race.name ? "  ·  " + esc(S.race.name) : ""}</div>
+        ${S.race.goal ? `<div class="goal">${esc(S.race.goal)}</div>` : ""}
+      </div>
+
+      <div class="stages">
+        ${STAGES.map(s => {
+          const done = S.done[s.id];
+          const state = done ? "done" : (s.id === nid ? "next" : "later");
+          const tag = done ? "Done" : (s.id === nid ? "Start" : "Later");
+          return `<button class="stagerow" data-state="${state}" data-stage="${s.id}">
+            <span class="idx">${done ? "✓" : s.n}</span>
+            <span class="rowtext">
+              <span class="rowtitle">${esc(s.title)}</span>
+              <span class="rowsub">${esc(s.sub)}</span>
+            </span>
+            <span class="tag">${tag}</span>
+          </button>`;
+        }).join("")}
+      </div>
+
+      ${nid ? `<p class="copy">Next up: <strong>${esc(stageMeta(nid).title)}</strong> — do this ${esc(stageMeta(nid).when)}.</p>`
+            : `<p class="copy">All three parts are done. Everything is decided. Go and race.</p>`}
+
+      <div class="hubfoot">
+        <button class="linkbtn" id="edit">Edit race details</button>
+        <button class="linkbtn" id="reset">New race</button>
+      </div>
+    </div>`;
+
+  el.querySelectorAll(".stagerow").forEach(row => {
+    row.addEventListener("click", () => startStage(row.dataset.stage));
+  });
+  document.getElementById("edit").addEventListener("click", renderSetup);
+  document.getElementById("reset").addEventListener("click", () => {
+    if(confirm("Clear this race and start a new one? Your notes and cue words will be wiped.")){
+      S = blank();
+      save();
+      renderSetup();
+    }
+  });
+}
+
+/* =========================================================
+   Render: a single step
+   ========================================================= */
+
+let stage = null;      // current stage id
+let steps = [];        // current step list
+let idx = 0;           // current step index
+let cleanup = null;    // teardown for timers on the current step
+
+function startStage(id){
+  stage = id;
+  steps = stepsFor(id);
+  idx = (S.resume && S.resume.stage === id) ? Math.min(S.resume.idx, steps.length - 1) : 0;
+  renderStep();
+}
+
+function stepKey(){ return stage + "." + idx; }
+
+function renderStep(){
+  if(cleanup){ cleanup(); cleanup = null; }
+  document.documentElement.setAttribute("data-stage", stage);
+  S.resume = {stage, idx};
+  save();
+
+  const meta = stageMeta(stage);
+  const step = steps[idx];
+  const last = idx === steps.length - 1;
+
+  el.innerHTML = `
+    <div class="stepwrap">
+      <div class="railhead">
+        <div class="railtop">
+          <span class="eyebrow">${esc(meta.title)}</span>
+          <span class="stepcount"><b>${idx+1}</b><span>/${steps.length}</span></span>
+        </div>
+        <div class="rail">${steps.map((_,i) => `<i class="${i<idx?"on":(i===idx?"now":"")}"></i>`).join("")}</div>
+      </div>
+
+      <div class="card">
+        <div class="eyebrow">${esc(step.eyebrow)}</div>
+        <h2>${esc(step.title)}</h2>
+        <div class="cardbody">
+          ${step.body.map((b,i) => `<p class="${i===0?"lede":"copy"}">${b}</p>`).join("")}
+          <div id="slot"></div>
+        </div>
+      </div>
+
+      <div class="actionbar">
+        <button class="btn" id="next">${last ? "Finish this part" : "Next"}</button>
+        <div class="nudge" id="nudge"></div>
+        <div class="backrow">
+          <button class="linkbtn" id="back">${idx === 0 ? "← Back to overview" : "← Previous"}</button>
+          <button class="linkbtn" id="pause">Pause &amp; save</button>
+        </div>
+      </div>
+    </div>`;
+
+  const slot = document.getElementById("slot");
+  const nextBtn = document.getElementById("next");
+  const nudge = document.getElementById("nudge");
+
+  const gates = buildElements(slot, step, () => refreshGate());
+  function refreshGate(){
+    const ok = gates.every(g => g());
+    nextBtn.disabled = !ok;
+    nudge.textContent = ok ? "" : (step.gateHint || "Work through it, then carry on");
+  }
+  refreshGate();
+
+  nextBtn.addEventListener("click", () => {
+    if(last){ finishStage(); } else { idx++; renderStep(); }
+  });
+  document.getElementById("back").addEventListener("click", () => {
+    if(idx === 0){ if(cleanup){cleanup();cleanup=null;} renderHub(); }
+    else { idx--; renderStep(); }
+  });
+  document.getElementById("pause").addEventListener("click", () => {
+    if(cleanup){cleanup();cleanup=null;}
+    renderHub();
+  });
+  window.scrollTo(0,0);
+}
+
+/* Builds the interactive part of a step. Returns an array of gate
+   functions — Next stays disabled until every one returns true. */
+function buildElements(slot, step, onChange){
+  const gates = [];
+  const P = profile();
+
+  if(step.recall){
+    const box = document.createElement("div");
+    box.style.display = "flex";
+    box.style.flexDirection = "column";
+    box.style.gap = "10px";
+    box.innerHTML = `
+      <div class="recall"><span class="rlabel">Your one job</span><span class="rtext">${esc(oneJob() || "Race it properly.")}</span></div>
+      <div class="recall"><span class="rlabel">Your cue words</span><span class="rtext">${esc(cues() || "Now. Drive.")}</span></div>`;
+    slot.appendChild(box);
+  }
+
+  if(step.segments){
+    const box = document.createElement("div");
+    box.className = "segs";
+    box.innerHTML = P.segments.map(s =>
+      `<div class="seg"><span class="segname">${esc(s.name)}</span><span class="segjob">${esc(s.job)}</span></div>`
+    ).join("");
+    slot.appendChild(box);
+  }
+
+  if(step.schedule){
+    const o = P.offsets;
+    // Sorted earliest first: the order of the toilet stop and the warm-up
+    // swaps between distances, so let the clock decide, not the list.
+    const rows = [
+      [o.breakfast, "Breakfast — the one you've eaten before a hard session"],
+      [o.venue,     "At the venue, kit sorted, number on"],
+      [o.toilet,    "Last toilet stop, then strip down"],
+      [o.warmup,    "Warm-up starts"],
+      [o.line,      "On the start line"],
+      [0,           "Gun", true]
+    ].sort((a,b) => b[0] - a[0])
+     .map(r => [minusMinutes(S.race.start, r[0]), r[1], r[2]])
+     .filter(r => r[0]);
+    const box = document.createElement("div");
+    box.className = "sched";
+    box.innerHTML = rows.map(r =>
+      `<div class="schedrow${r[2]?" gun":""}"><span class="t">${esc(r[0])}</span><span class="w">${esc(r[1])}</span></div>`
+    ).join("");
+    slot.appendChild(box);
+  }
+
+  if(step.firstchunk){
+    const box = document.createElement("div");
+    box.style.display = "flex";
+    box.style.flexDirection = "column";
+    box.style.gap = "10px";
+    box.innerHTML = `
+      <div class="recall"><span class="rlabel">${esc(P.segments[0].name)}</span><span class="rtext">${esc(P.segments[0].job)}</span></div>
+      <div class="recall"><span class="rlabel">When it hurts, you say</span><span class="rtext">${esc(cues() || "Now. Drive.")}</span></div>`;
+    slot.appendChild(box);
+  }
+
+  if(step.note){
+    const wrap = document.createElement("div");
+    wrap.className = "field";
+    const id = "note-" + step.note.key;
+    wrap.innerHTML = `<label for="${id}">${esc(step.note.label)}</label>
+      <textarea id="${id}" placeholder="${esc(step.note.placeholder)}">${esc(S.notes[step.note.key] || "")}</textarea>`;
+    slot.appendChild(wrap);
+    const ta = wrap.querySelector("textarea");
+    ta.addEventListener("input", () => {
+      S.notes[step.note.key] = ta.value;
+      save();
+      onChange();
+    });
+    step.gateHint = "Write it down — it only works if it's in your own words";
+    gates.push(() => (S.notes[step.note.key] || "").trim().length > 2);
+  }
+
+  if(step.check){
+    const key = stepKey();
+    if(!S.checks[key] || S.checks[key].length !== step.check.length){
+      S.checks[key] = step.check.map(() => false);
+    }
+    const list = document.createElement("div");
+    list.className = "checklist";
+    step.check.forEach((label, i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "check";
+      b.setAttribute("aria-pressed", S.checks[key][i] ? "true" : "false");
+      b.innerHTML = `<span class="box">✓</span><span>${esc(label)}</span>`;
+      b.addEventListener("click", () => {
+        S.checks[key][i] = !S.checks[key][i];
+        b.setAttribute("aria-pressed", S.checks[key][i] ? "true" : "false");
+        save();
+        onChange();
+      });
+      list.appendChild(b);
+    });
+    slot.appendChild(list);
+    step.gateHint = step.check.length > 1 ? "Tick each one as you do it" : "Tick it when you've done it";
+    gates.push(() => S.checks[key].every(Boolean));
+  }
+
+  if(step.counter){
+    const key = stepKey();
+    const target = step.counter.target;
+    if(typeof S.counters[key] !== "number") S.counters[key] = 0;
+    const box = document.createElement("div");
+    box.className = "counterbox";
+    box.innerHTML = `
+      <button type="button" class="tapper" id="tap">
+        <span class="tapword">${esc(step.counter.word)}</span>
+        <span class="tapmeta" id="tapmeta"></span>
+      </button>
+      <div class="pips" id="pips"></div>`;
+    slot.appendChild(box);
+    const pips = box.querySelector("#pips");
+    const meta = box.querySelector("#tapmeta");
+    const paint = () => {
+      const n = S.counters[key];
+      pips.innerHTML = Array.from({length:target}, (_,i) => `<i class="${i<n?"on":""}"></i>`).join("");
+      meta.textContent = n >= target ? "Loaded" : "Say it out loud, then tap · " + n + " of " + target;
+    };
+    paint();
+    box.querySelector("#tap").addEventListener("click", () => {
+      if(S.counters[key] < target) S.counters[key]++;
+      save(); paint(); onChange();
+    });
+    step.gateHint = "Out loud, five times — quietly in your head doesn't do it";
+    gates.push(() => S.counters[key] >= target);
+  }
+
+  if(step.timer){
+    const box = document.createElement("div");
+    box.className = "timerbox";
+    box.innerHTML = `
+      <div class="clock" id="clock">3:00</div>
+      <div class="timerbar"><span id="bar"></span></div>
+      <button type="button" class="tbtn" id="tstart">Start</button>`;
+    slot.appendChild(box);
+
+    let left = step.timer.seconds;
+    let handle = null;
+    const clock = box.querySelector("#clock");
+    const bar = box.querySelector("#bar");
+    const btn = box.querySelector("#tstart");
+    const paint = () => {
+      const m = Math.floor(left/60), s = left % 60;
+      clock.textContent = m + ":" + String(s).padStart(2,"0");
+      bar.style.width = (100 * (1 - left/step.timer.seconds)) + "%";
+    };
+    paint();
+    btn.addEventListener("click", () => {
+      if(handle){
+        clearInterval(handle); handle = null; btn.textContent = "Resume";
+        return;
+      }
+      if(left <= 0){ left = step.timer.seconds; paint(); }
+      btn.textContent = "Pause";
+      handle = setInterval(() => {
+        left--;
+        if(left <= 0){
+          left = 0; paint();
+          clearInterval(handle); handle = null;
+          clock.textContent = "Done";
+          btn.textContent = "Again";
+          return;
+        }
+        paint();
+      }, 1000);
+    });
+    cleanup = () => { if(handle) clearInterval(handle); };
+  }
+
+  if(step.breath){
+    const pat = step.breath.pattern;
+    const rounds = step.breath.rounds;
+    const box = document.createElement("div");
+    box.className = "breathbox";
+    box.innerHTML = `
+      <div class="orbwrap"><div class="orb" id="orb"></div><div class="orblabel" id="olabel">Ready</div></div>
+      <div class="orbcount" id="ocount">${rounds} rounds</div>
+      <button type="button" class="tbtn" id="bstart">Start</button>`;
+    slot.appendChild(box);
+
+    const orb = box.querySelector("#orb");
+    const label = box.querySelector("#olabel");
+    const count = box.querySelector("#ocount");
+    const btn = box.querySelector("#bstart");
+    let round = 0, phase = 0, tick = null, secs = 0, running = false;
+
+    const stop = () => { running = false; if(tick) clearInterval(tick); tick = null; };
+    const runPhase = () => {
+      const p = pat[phase];
+      label.textContent = p.label;
+      secs = p.secs;
+      orb.style.transitionDuration = p.secs + "s";
+      orb.style.transform = "scale(" + p.scale + ")";
+      count.textContent = "Round " + (round+1) + " of " + rounds + " · " + secs;
+      if(tick) clearInterval(tick);
+      tick = setInterval(() => {
+        secs--;
+        count.textContent = "Round " + (round+1) + " of " + rounds + " · " + Math.max(secs,0);
+        if(secs <= 0){
+          clearInterval(tick); tick = null;
+          phase++;
+          if(phase >= pat.length){
+            phase = 0; round++;
+            if(round >= rounds){
+              stop();
+              label.textContent = "Done";
+              count.textContent = "That's the lot";
+              btn.textContent = "Again";
+              orb.style.transitionDuration = "1s";
+              orb.style.transform = "scale(.6)";
+              return;
+            }
+          }
+          runPhase();
+        }
+      }, 1000);
+    };
+    btn.addEventListener("click", () => {
+      if(running){ stop(); btn.textContent = "Resume"; label.textContent = "Paused"; return; }
+      if(round >= rounds){ round = 0; phase = 0; }
+      running = true;
+      btn.textContent = "Pause";
+      runPhase();
+    });
+    const prev = cleanup;
+    cleanup = () => { if(prev) prev(); stop(); };
+  }
+
+  return gates;
+}
+
+/* =========================================================
+   Render: stage complete / finish
+   ========================================================= */
+
+function finishStage(){
+  if(cleanup){ cleanup(); cleanup = null; }
+  S.done[stage] = true;
+  S.resume = null;
+  save();
+
+  const meta = stageMeta(stage);
+  const nxt = nextStageId();
+
+  if(!nxt){ renderGo(); return; }
+
+  const nmeta = stageMeta(nxt);
+  el.innerHTML = `
+    <div class="done">
+      <div class="tick">✓</div>
+      <div class="eyebrow">Part ${meta.n} of 3 complete</div>
+      <h2>Well done.<br>That's ${esc(meta.title.toLowerCase())} done.</h2>
+      <p class="copy">${
+        stage === "night"
+          ? "The plan is written, the pain is booked in and the switch is set. Nothing else about tomorrow is your problem tonight. Put the phone down."
+          : "You're set up and the head is in the right place. Warm up, stay warm, and come back when you're close to the start."
+      }</p>
+      <div class="next">
+        <span class="nlabel">Come back for</span>
+        <span class="ntitle">${esc(nmeta.title)}</span>
+        <span class="copy">Do this ${esc(nmeta.when)}.</span>
+      </div>
+      <div class="actions">
+        <button class="btn btn-ghost" id="close">Close for now</button>
+        <button class="linkbtn" id="onward" style="text-align:center">I'm ready for the next part now →</button>
+      </div>
+    </div>`;
+
+  document.getElementById("close").addEventListener("click", renderHub);
+  document.getElementById("onward").addEventListener("click", () => startStage(nxt));
+}
+
+function renderGo(){
+  document.documentElement.setAttribute("data-stage","line");
+  const P = profile();
+  el.innerHTML = `
+    <div class="stepwrap">
+      <div class="gostack">
+        <div class="eyebrow">All three parts done</div>
+        <div class="go">GO.</div>
+        <div class="recall"><span class="rlabel">${esc(P.segments[0].name)}</span><span class="rtext">${esc(P.segments[0].job)}</span></div>
+        <div class="recall"><span class="rlabel">When it hurts</span><span class="rtext">${esc(cues() || "Now. Drive.")}</span></div>
+        <p class="copy">Everything is decided. There is nothing left to think about — just the first chunk, and then the next one. Empty it.</p>
+      </div>
+      <div class="actionbar">
+        <button class="btn btn-ghost" id="hub">Back to overview</button>
+      </div>
+    </div>`;
+  document.getElementById("hub").addEventListener("click", renderHub);
+}
+
+/* =========================================================
+   Boot
+   ========================================================= */
+
+(function boot(){
+  const started = S.race.start || S.done.night || S.done.pre || S.done.line;
+  if(!started){ renderSetup(); return; }
+  if(S.resume && stageMeta(S.resume.stage) && !S.done[S.resume.stage]){
+    startStage(S.resume.stage);
+    return;
+  }
+  renderHub();
+})();
+</script>
+</body>
+</html>
