@@ -23,6 +23,7 @@
   --stage:#6E8FF7;
   --stage-rgb:110,143,247;
   --on-stage:#070C10;
+  --danger:#F2635A;
   --display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
   --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace;
@@ -96,6 +97,11 @@ p{margin:0;}
   font-size:1.2rem;
 }
 .btn-ghost:hover{color:var(--text);border-color:var(--muted-dim);filter:none;}
+.btn-danger{
+  background:transparent;color:var(--danger);
+  border:1px solid var(--danger);font-size:1.2rem;
+}
+.btn-danger:hover{background:var(--danger);color:var(--on-stage);filter:none;}
 .linkbtn{
   background:none;border:0;padding:6px 0;cursor:pointer;
   font-family:var(--mono);font-size:12px;letter-spacing:.08em;
@@ -134,13 +140,30 @@ input[type="time"],input[type="date"]{font-family:var(--mono);}
 .hub{display:flex;flex-direction:column;gap:22px;padding:clamp(20px,5vh,40px) 0 24px;flex:1;}
 .racecard{
   background:var(--surface);border:1px solid var(--line-soft);
-  border-radius:var(--r);padding:18px 18px 16px;
+  border-radius:var(--r);padding:18px 56px 16px 18px;
   display:flex;flex-direction:column;gap:4px;position:relative;overflow:hidden;
 }
 .racecard::before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--stage);}
 .racecard .dist{font-family:var(--display);font-size:2.6rem;font-weight:700;line-height:.95;}
 .racecard .meta{font-family:var(--mono);font-size:12px;color:var(--muted);letter-spacing:.04em;}
 .racecard .goal{font-size:.9rem;color:var(--muted);margin-top:6px;}
+.cardx{
+  position:absolute;top:12px;right:12px;
+  width:34px;height:34px;border-radius:50%;
+  background:transparent;border:1px solid var(--line);color:var(--muted-dim);
+  font-family:var(--body);font-size:19px;line-height:1;
+  display:grid;place-items:center;cursor:pointer;
+  transition:color .15s ease,border-color .15s ease;
+}
+.cardx:hover{color:var(--danger);border-color:var(--danger);}
+
+.confirm{
+  background:var(--surface);border:1px solid rgba(242,99,90,.45);
+  border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:12px;
+}
+.confirm .ctitle{font-family:var(--display);font-size:1.55rem;font-weight:700;line-height:1.05;}
+.confirm .crow{display:flex;gap:10px;}
+.confirm .crow .btn{flex:1;}
 
 .stages{display:flex;flex-direction:column;gap:10px;}
 .stagerow{
@@ -844,6 +867,8 @@ function renderSetup(){
    Render: hub
    ========================================================= */
 
+let askingDelete = false;
+
 function renderHub(){
   const nid = nextStageId();
   document.documentElement.setAttribute("data-stage", nid || "line");
@@ -854,10 +879,20 @@ function renderHub(){
     <div class="hub">
       <div class="eyebrow eyebrow-muted">Your race</div>
       <div class="racecard">
+        <button class="cardx" id="del" aria-label="Delete this race" title="Delete this race">×</button>
         <div class="dist">${esc(distLabel())}</div>
         <div class="meta">${esc(metaBits)}${S.race.name ? "  ·  " + esc(S.race.name) : ""}</div>
         ${S.race.goal ? `<div class="goal">${esc(S.race.goal)}</div>` : ""}
       </div>
+
+      ${askingDelete ? `<div class="confirm">
+        <span class="ctitle">Delete this race?</span>
+        <p class="copy">Your one job, your cue words and all three parts go with it. This can't be undone.</p>
+        <div class="crow">
+          <button class="btn btn-ghost" id="keep">Keep it</button>
+          <button class="btn btn-danger" id="confirmdel">Delete</button>
+        </div>
+      </div>` : ""}
 
       <div class="stages">
         ${STAGES.map(s => {
@@ -880,21 +915,32 @@ function renderHub(){
 
       <div class="hubfoot">
         <button class="linkbtn" id="edit">Edit race details</button>
-        <button class="linkbtn" id="reset">New race</button>
       </div>
     </div>`;
 
   el.querySelectorAll(".stagerow").forEach(row => {
     row.addEventListener("click", () => startStage(row.dataset.stage));
   });
-  document.getElementById("edit").addEventListener("click", renderSetup);
-  document.getElementById("reset").addEventListener("click", () => {
-    if(confirm("Clear this race and start a new one? Your notes and cue words will be wiped.")){
+  document.getElementById("edit").addEventListener("click", () => {
+    askingDelete = false;
+    renderSetup();
+  });
+  document.getElementById("del").addEventListener("click", () => {
+    askingDelete = !askingDelete;
+    renderHub();
+  });
+  if(askingDelete){
+    document.getElementById("keep").addEventListener("click", () => {
+      askingDelete = false;
+      renderHub();
+    });
+    document.getElementById("confirmdel").addEventListener("click", () => {
+      askingDelete = false;
       S = blank();
       save();
       renderSetup();
-    }
-  });
+    });
+  }
 }
 
 /* =========================================================

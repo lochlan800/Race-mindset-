@@ -25,6 +25,10 @@ gets rushed at the wrong moment.
 Your progress, notes and cue words are saved, so you can close the app between
 parts and pick up where you left off.
 
+Once the race is done, the **×** on the race card deletes it — notes, cue words
+and all three parts — and takes you back to a blank setup for the next one. It
+asks first.
+
 ## Distance-aware
 
 The race chunks, where the pain arrives, the warm-up and the race-morning
